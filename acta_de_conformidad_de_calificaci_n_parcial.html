@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acta de Conformidad de Calificación Parcial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* Tipografía principal */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #e5e7eb;
+      color: #111827;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    /* Tipografía manuscrita simulada para el modo vista previa */
+    .handwriting {
+      font-family: 'Kalam', cursive;
+      color: #1e293b;
+      letter-spacing: 0.01em;
+    }
+
+    /* Contenedor de hoja tamaño Carta (Letter: 215.9mm x 279.4mm) */
+    .print-sheet {
+      width: 215.9mm;
+      height: 279.4mm;
+      max-width: 100%;
+      background: #ffffff;
+      margin: 1.5rem auto 2rem auto;
+      padding: 9mm 12mm;
+      box-sizing: border-box;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Variante tamaño Oficio / Legal (215.9mm x 355.6mm) */
+    .print-sheet.legal-size {
+      width: 215.9mm;
+      height: 355.6mm;
+      padding: 8mm 11mm;
+    }
+
+    /* Líneas de datos en el encabezado */
+    .meta-line {
+      border-bottom: 1px solid #374151;
+      flex-grow: 1;
+      min-height: 4.5mm;
+      display: flex;
+      align-items: flex-end;
+      padding-left: 5px;
+      padding-bottom: 1px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    /* Tabla de firmas de alto contraste */
+    .roster-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .roster-table th {
+      background-color: #111827 !important;
+      color: #ffffff !important;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 6px;
+      border: 1px solid #000000;
+    }
+
+    .roster-table td {
+      border: 1px solid #1f2937;
+      padding: 0 6px;
+      vertical-align: middle;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    /* Sombreado cebra sutil para evitar que el alumno firme en el renglón equivocado */
+    .roster-table tbody tr:nth-child(even) {
+      background-color: #f3f4f6 !important;
+    }
+
+    .roster-table tbody tr:nth-child(odd) {
+      background-color: #ffffff !important;
+    }
+
+    /* Reglas estrictas de impresión multipágina */
+    @page {
+      size: letter portrait;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-sheet {
+        width: 215.9mm !important;
+        height: 279.4mm !important;
+        margin: 0 !important;
+        padding: 8.5mm 11.5mm !important;
+        box-shadow: none !important;
+        border: none !important;
+        page-break-inside: avoid !important;
+      }
+
+      .print-sheet.legal-size {
+        width: 215.9mm !important;
+        height: 355.6mm !important;
+        padding: 7.5mm 11mm !important;
+      }
+
+      .page-break-next {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .last-sheet {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+    }
+
+    @media screen and (max-width: 840px) {
+      .print-sheet,
+      .print-sheet.legal-size {
+        height: auto;
+        min-height: 279.4mm;
+        margin: 1rem auto;
+        padding: 1rem;
+      }
+    }
+  </style>
+  <style id="dynamicPageRule">
+    @page { size: letter portrait; margin: 0; }
+  </style>
+</head>
+<body class="antialiased selection:bg-gray-200">
+
+  <!-- Barra de control superior (oculta al imprimir) -->
+  <header class="no-print sticky top-0 z-50 bg-neutral-900 text-white border-b border-neutral-800 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-col gap-2.5">
+      <!-- Fila superior: Título y botones principales -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded bg-white text-neutral-900 flex items-center justify-center font-extrabold text-xs">
+            ACTA
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight leading-tight">Acta de Conformidad de Calificación Parcial</h1>
+            <p id="subtitleInfo" class="text-[11px] text-neutral-400">2 hojas tamaño Carta • Renglones amplios para escritura a mano</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Selector de cantidad de alumnos -->
+          <div class="flex items-center gap-1.5 bg-neutral-800 border border-neutral-700 rounded-md px-2.5 py-1.5">
+            <label for="rowCountSelect" class="text-[11px] font-semibold text-neutral-300">Alumnos:</label>
+            <select
+              id="rowCountSelect"
+              onchange="updateConfig()"
+              class="bg-neutral-900 text-white text-xs font-bold rounded px-1.5 py-0.5 border border-neutral-600 focus:outline-none cursor-pointer">
+              <option value="65">65 alumnos</option>
+              <option value="70" selected>70 alumnos</option>
+              <option value="75">75 alumnos</option>
+              <option value="80">80 alumnos</option>
+            </select>
+          </div>
+
+          <!-- Selector de distribución de papel -->
+          <div class="flex items-center gap-1.5 bg-neutral-800 border border-neutral-700 rounded-md px-2.5 py-1.5">
+            <label for="layoutModeSelect" class="text-[11px] font-semibold text-neutral-300">Papel:</label>
+            <select
+              id="layoutModeSelect"
+              onchange="updateConfig()"
+              class="bg-neutral-900 text-white text-xs font-bold rounded px-1.5 py-0.5 border border-neutral-600 focus:outline-none cursor-pointer">
+              <option value="letter2" selected>2 hojas Carta (Recomendado)</option>
+              <option value="legal1">1 hoja Oficio / Legal</option>
+            </select>
+          </div>
+
+          <!-- Botón alternar ejemplo / plantilla en blanco -->
+          <button
+            id="toggleModeBtn"
+            type="button"
+            onclick="toggleExampleMode()"
+            class="px-3 py-1.5 rounded-md text-xs font-semibold bg-neutral-800 hover:bg-neutral-700 text-neutral-100 border border-neutral-600 transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4 text-neutral-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span id="toggleModeLabel">Ver ejemplo lleno</span>
+          </button>
+
+          <!-- Botón Imprimir -->
+          <button
+            type="button"
+            onclick="window.print()"
+            class="px-3.5 py-1.5 rounded-md text-xs font-bold bg-white hover:bg-neutral-200 text-neutral-950 shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Imprimir / Guardar PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Fila inferior: Campos opcionales para prellenar encabezado antes de imprimir -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t border-neutral-800 text-xs">
+        <input
+          type="text"
+          id="inputAsignatura"
+          oninput="renderSheets()"
+          placeholder="Asignatura (opcional)"
+          class="bg-neutral-800 border border-neutral-700 rounded px-2.5 py-1 text-white placeholder-neutral-400 focus:outline-none focus:border-white">
+        <input
+          type="text"
+          id="inputGrupo"
+          oninput="renderSheets()"
+          placeholder="Grupo (ej. 4° B)"
+          class="bg-neutral-800 border border-neutral-700 rounded px-2.5 py-1 text-white placeholder-neutral-400 focus:outline-none focus:border-white">
+        <select
+          id="inputParcial"
+          onchange="renderSheets()"
+          class="bg-neutral-800 border border-neutral-700 rounded px-2.5 py-1 text-white focus:outline-none focus:border-white cursor-pointer">
+          <option value="">Parcial (a mano)</option>
+          <option value="1er Parcial">1er Parcial</option>
+          <option value="2do Parcial">2do Parcial</option>
+          <option value="3er Parcial">3er Parcial</option>
+          <option value="Evaluación Final">Evaluación Final</option>
+        </select>
+        <input
+          type="text"
+          id="inputFecha"
+          oninput="renderSheets()"
+          placeholder="Ciclo / Fecha (opcional)"
+          class="bg-neutral-800 border border-neutral-700 rounded px-2.5 py-1 text-white placeholder-neutral-400 focus:outline-none focus:border-white">
+        <input
+          type="text"
+          id="inputDocente"
+          oninput="renderSheets()"
+          placeholder="Nombre del Docente"
+          class="bg-neutral-800 border border-neutral-700 rounded px-2.5 py-1 text-white placeholder-neutral-400 focus:outline-none focus:border-white col-span-2 sm:col-span-1">
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor dinámico de hojas imprimibles -->
+  <div id="sheetsContainer" class="pb-8"></div>
+
+  <script>
+    // Estado global del documento
+    let totalStudents = 70;
+    let layoutMode = 'letter2'; // 'letter2' = 2 hojas Carta | 'legal1' = 1 hoja Oficio/Legal
+    let isExampleMode = false;
+
+    // Muestra de alumnos para vista previa
+    const sampleRows = [
+      { name: 'Aguilar Hernández Sofía', grade: '9.5', sign: 'Sofía Aguilar H.' },
+      { name: 'Bautista Morales Carlos Eduardo', grade: '8.0', sign: 'C. Bautista M.' },
+      { name: 'Castillo Rivera Valeria', grade: '10', sign: 'Valeria Castillo' },
+      { name: 'Delgado Ortiz Diego Alejandro', grade: '7.5', sign: 'Diego Delgado O.' },
+      { name: 'Estrada Vázquez Camila', grade: '9.0', sign: 'Camila Estrada' },
+      { name: 'Fuentes Mendoza Luis Fernando', grade: '8.5', sign: 'L. Fuentes M.' },
+      { name: 'Gómez Navarro Mariana', grade: '10', sign: 'Mariana Gómez N.' },
+      { name: 'Herrera Sánchez José Pablo', grade: '7.0', sign: 'J. Pablo Herrera' }
+    ];
+
+    /**
+     * Escapa caracteres especiales HTML en los campos de texto libre.
+     */
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * Obtiene los valores actuales de encabezado (prellenados o de ejemplo).
+     */
+    function getHeaderValues() {
+      const rawAsignatura = document.getElementById('inputAsignatura').value.trim();
+      const rawGrupo = document.getElementById('inputGrupo').value.trim();
+      const rawParcial = document.getElementById('inputParcial').value.trim();
+      const rawFecha = document.getElementById('inputFecha').value.trim();
+      const rawDocente = document.getElementById('inputDocente').value.trim();
+
+      return {
+        asignatura: rawAsignatura || (isExampleMode ? 'Metodología de la Investigación' : ''),
+        grupo: rawGrupo || (isExampleMode ? '4° "B" (70 alumnos)' : ''),
+        parcial: rawParcial || (isExampleMode ? '2do Parcial' : ''),
+        fecha: rawFecha || (isExampleMode ? '2026-2 / 16-Dic-2026' : ''),
+        docente: rawDocente || (isExampleMode ? 'Prof. Alejandro Ríos Navarro' : '')
+      };
+    }
+
+    /**
+     * Genera las filas HTML de la tabla para un rango específico (startIdx a endIdx).
+     */
+    function buildTableRows(startIdx, endIdx, rowHeightMm) {
+      const fontSize = rowHeightMm < 4.5 ? '9.5px' : '11px';
+      let rowsHtml = '';
+
+      for (let i = startIdx; i <= endIdx; i++) {
+        let sample = null;
+        if (isExampleMode) {
+          if (i <= sampleRows.length) {
+            sample = sampleRows[i - 1];
+          } else if (i === startIdx && startIdx > 1) {
+            sample = { name: 'Ramírez Vega Fernanda', grade: '9.0', sign: 'F. Ramírez V.' };
+          }
+        }
+
+        const nameCell = sample
+          ? `<span class="handwriting" style="font-size: ${rowHeightMm < 4.5 ? '10.5px' : '12px'};">${sample.name}</span>`
+          : '';
+        const gradeCell = sample
+          ? `<span class="font-bold text-black">${sample.grade}</span>`
+          : '';
+        const signCell = sample
+          ? `<span class="handwriting text-neutral-700" style="font-size: ${rowHeightMm < 4.5 ? '10px' : '11.5px'};">${sample.sign}</span>`
+          : '';
+
+        rowsHtml += `
+          <tr style="height: ${rowHeightMm.toFixed(2)}mm; font-size: ${fontSize};">
+            <td class="text-center font-bold text-neutral-900">${i}</td>
+            <td class="text-left">${nameCell}</td>
+            <td class="text-center">${gradeCell}</td>
+            <td class="text-center">${signCell}</td>
+          </tr>
+        `;
+      }
+
+      return rowsHtml;
+    }
+
+    /**
+     * Construye una hoja completa (encabezado + tabla + pie de página).
+     */
+    function buildSingleSheet({
+      pageNumber,
+      totalPages,
+      startIdx,
+      endIdx,
+      rowHeightMm,
+      isLegal,
+      meta
+    }) {
+      const isFirstPage = pageNumber === 1;
+      const isLastPage = pageNumber === totalPages;
+      const sheetClasses = [
+        'print-sheet',
+        isLegal ? 'legal-size' : '',
+        !isLastPage ? 'page-break-next' : 'last-sheet'
+      ].filter(Boolean).join(' ');
+
+      const firmaDocenteDemo = isExampleMode ? 'A. Ríos Navarro' : '';
+      const totalFirmasDemo = isExampleMode ? `${totalStudents}` : '';
+
+      // En la hoja 1 se muestra la declaración completa; en la hoja 2 se mantiene compacta para maximizar espacio
+      const declarationHtml = isFirstPage
+        ? `<div class="mt-1.5 bg-neutral-100 border border-neutral-400 rounded-sm px-2.5 py-1 text-[9.2px] leading-snug text-neutral-900">
+            <strong class="font-bold uppercase">Declaración de conformidad:</strong>
+            Hago constar que fui informado(a) oportunamente del desglose de mi evaluación y estoy conforme con la calificación final asentada en este parcial.
+          </div>`
+        : `<div class="mt-1 bg-neutral-100 border border-neutral-400 rounded-sm px-2.5 py-0.5 text-[8.8px] leading-tight text-neutral-800 flex items-center justify-between">
+            <span><strong class="uppercase">Continuación de lista:</strong> Alumnos del N.P. ${startIdx} al ${endIdx} (Conformidad de calificación parcial).</span>
+            <span class="font-bold uppercase text-black">Hoja ${pageNumber} de ${totalPages}</span>
+          </div>`;
+
+      // Pie de página: la última hoja incluye el bloque completo de Firma del Docente y Total de alumnos que firmaron
+      const footerHtml = isLastPage
+        ? `<footer class="pt-1.5 border-t border-neutral-400">
+            <div class="flex flex-wrap sm:flex-nowrap items-end justify-between gap-4 text-[10px]">
+              <div class="text-neutral-700 leading-tight max-w-xs">
+                <p class="font-bold text-black uppercase text-[8.8px]">Nota importante:</p>
+                <p class="text-[8.3px]">Toda aclaración deberá realizarse antes de firmar. No se aceptan tachaduras ni enmendaduras.</p>
+                <div class="mt-1.5 flex items-center gap-1.5 text-[9.5px] font-bold text-black">
+                  <span>Total de alumnos que firmaron:</span>
+                  <span class="inline-block w-12 border-b-[1.5px] border-black text-center font-extrabold">${totalFirmasDemo}</span>
+                  <span>/ ${totalStudents}</span>
+                </div>
+              </div>
+
+              <div class="flex items-end gap-4 shrink-0">
+                <div class="w-48 text-center">
+                  <div class="h-6 flex items-end justify-center pb-0.5 handwriting text-xs">${firmaDocenteDemo}</div>
+                  <div class="border-t border-black pt-0.5 font-bold uppercase text-[8.8px] tracking-wider text-black">
+                    Nombre y Firma del Docente
+                  </div>
+                </div>
+
+                <div class="w-28 text-center">
+                  <div class="h-6"></div>
+                  <div class="border-t border-black pt-0.5 font-bold uppercase text-[8.8px] tracking-wider text-black">
+                    Sello / Vo. Bo.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </footer>`
+        : `<footer class="pt-1 border-t border-neutral-300 flex items-center justify-between text-[9px] text-neutral-600">
+            <span>Continúa en la Hoja ${pageNumber + 1} de ${totalPages} (N.P. ${endIdx + 1} al ${totalStudents})</span>
+            <span class="font-bold text-black uppercase">Rúbrica Docente Hoja 1: _______________</span>
+          </footer>`;
+
+      return `
+        <section class="${sheetClasses}">
+          <!-- Encabezado compacto repetido en cada hoja -->
+          <header class="border-b-2 border-black pb-1.5">
+            <div class="flex items-start justify-between gap-3 mb-1.5">
+              <div>
+                <p class="text-[8.5px] font-bold uppercase tracking-widest text-neutral-600 mb-0.5">
+                  Control Escolar y Evaluación Continua • Registro de Enterado
+                </p>
+                <h2 class="text-[15.5px] font-extrabold tracking-tight text-black uppercase leading-none">
+                  Acta de Conformidad de Calificación Parcial
+                </h2>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <!-- Indicador Hoja X de Y -->
+                <div class="border border-black px-2 py-1 rounded-sm bg-neutral-900 text-white text-[9.5px] font-extrabold uppercase tracking-wider">
+                  Hoja ${pageNumber} de ${totalPages}
+                </div>
+                <!-- Recuadro de Parcial -->
+                <div class="border-2 border-black px-2 py-0.5 rounded-sm bg-neutral-50 flex items-center gap-1">
+                  <span class="text-[9.5px] font-extrabold uppercase text-black">PARCIAL:</span>
+                  <span class="inline-block min-w-[54px] border-b border-black text-center font-extrabold text-[10.5px] leading-none h-3.5">${escapeHtml(meta.parcial)}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Datos de identificación -->
+            <div class="space-y-1 text-[10px]">
+              <div class="flex flex-wrap sm:flex-nowrap items-end gap-2.5">
+                <div class="flex items-end flex-grow basis-3/5">
+                  <span class="font-bold text-black whitespace-nowrap">Asignatura:</span>
+                  <div class="meta-line">${escapeHtml(meta.asignatura)}</div>
+                </div>
+                <div class="flex items-end w-36 shrink-0">
+                  <span class="font-bold text-black whitespace-nowrap">Grupo:</span>
+                  <div class="meta-line">${escapeHtml(meta.grupo)}</div>
+                </div>
+                <div class="flex items-end w-40 shrink-0">
+                  <span class="font-bold text-black whitespace-nowrap">Ciclo / Fecha:</span>
+                  <div class="meta-line">${escapeHtml(meta.fecha)}</div>
+                </div>
+              </div>
+
+              ${isFirstPage ? `
+              <div class="flex items-end">
+                <span class="font-bold text-black whitespace-nowrap">Docente titular:</span>
+                <div class="meta-line">${escapeHtml(meta.docente)}</div>
+              </div>` : ''}
+            </div>
+
+            ${declarationHtml}
+          </header>
+
+          <!-- Tabla numerada de alumnos -->
+          <div class="my-1 flex-grow flex flex-col justify-center">
+            <table class="roster-table">
+              <thead>
+                <tr>
+                  <th style="width: 7%;" class="text-center">N.P.</th>
+                  <th style="width: 50%;" class="text-left">Nombre Completo del Alumno (Paterno, Materno y Nombre)</th>
+                  <th style="width: 14%;" class="text-center">Calificación</th>
+                  <th style="width: 29%;" class="text-center">Firma de Conformidad</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${buildTableRows(startIdx, endIdx, rowHeightMm)}
+              </tbody>
+            </table>
+          </div>
+
+          ${footerHtml}
+        </section>
+      `;
+    }
+
+    /**
+     * Renderiza la distribución completa (2 hojas Carta o 1 hoja Oficio/Legal).
+     */
+    function renderSheets() {
+      const container = document.getElementById('sheetsContainer');
+      const subtitleInfo = document.getElementById('subtitleInfo');
+      const dynamicPageRule = document.getElementById('dynamicPageRule');
+      if (!container) return;
+
+      const meta = getHeaderValues();
+      let html = '';
+
+      if (layoutMode === 'letter2') {
+        // Distribución equilibrada en 2 hojas tamaño Carta (ej. 1-35 y 36-70)
+        dynamicPageRule.textContent = '@page { size: letter portrait; margin: 0; }';
+        const splitPoint = Math.ceil(totalStudents / 2);
+        const rowsPage1 = splitPoint;
+        const rowsPage2 = totalStudents - splitPoint;
+
+        // Altura cómoda (~5.4mm a 6.4mm) para escribir y firmar sin apretar
+        const heightPage1 = Math.min(6.4, 198 / rowsPage1);
+        const heightPage2 = Math.min(6.4, 206 / rowsPage2);
+
+        subtitleInfo.textContent = `2 hojas Carta (Hoja 1: 1-${splitPoint} • Hoja 2: ${splitPoint + 1}-${totalStudents}) • Renglones de ${heightPage1.toFixed(1)}mm`;
+
+        html += buildSingleSheet({
+          pageNumber: 1,
+          totalPages: 2,
+          startIdx: 1,
+          endIdx: splitPoint,
+          rowHeightMm: heightPage1,
+          isLegal: false,
+          meta
+        });
+
+        html += buildSingleSheet({
+          pageNumber: 2,
+          totalPages: 2,
+          startIdx: splitPoint + 1,
+          endIdx: totalStudents,
+          rowHeightMm: heightPage2,
+          isLegal: false,
+          meta
+        });
+      } else {
+        // Distribución compacta en 1 sola hoja Oficio / Legal (215.9mm x 355.6mm)
+        dynamicPageRule.textContent = '@page { size: legal portrait; margin: 0; }';
+        const heightLegal = Math.max(3.6, 282 / totalStudents);
+
+        subtitleInfo.textContent = `1 hoja Oficio / Legal (1-${totalStudents} en una sola vista) • Configurar papel Oficio/Legal al imprimir`;
+
+        html += buildSingleSheet({
+          pageNumber: 1,
+          totalPages: 1,
+          startIdx: 1,
+          endIdx: totalStudents,
+          rowHeightMm: heightLegal,
+          isLegal: true,
+          meta
+        });
+      }
+
+      container.innerHTML = html;
+    }
+
+    /**
+     * Actualiza la cantidad de alumnos y el tipo de papel desde la barra superior.
+     */
+    function updateConfig() {
+      totalStudents = parseInt(document.getElementById('rowCountSelect').value, 10) || 70;
+      layoutMode = document.getElementById('layoutModeSelect').value || 'letter2';
+      renderSheets();
+    }
+
+    /**
+     * Alterna entre la hoja limpia para imprimir y un ejemplo contestado.
+     */
+    function toggleExampleMode() {
+      isExampleMode = !isExampleMode;
+      const btn = document.getElementById('toggleModeBtn');
+      const label = document.getElementById('toggleModeLabel');
+
+      if (isExampleMode) {
+        label.textContent = 'Volver a hoja en blanco';
+        btn.classList.remove('bg-neutral-800', 'text-neutral-100');
+        btn.classList.add('bg-amber-400', 'text-neutral-950', 'border-amber-300');
+      } else {
+        label.textContent = 'Ver ejemplo lleno';
+        btn.classList.add('bg-neutral-800', 'text-neutral-100');
+        btn.classList.remove('bg-amber-400', 'text-neutral-950', 'border-amber-300');
+      }
+
+      renderSheets();
+    }
+
+    // Inicializar al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSheets();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ficha de Reporte de Lectura · Ciencia Ficción</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* Configuración tipográfica base */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #e5e7eb;
+      color: #111827;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    /* Tipografía manuscrita simulada para el modo de ejemplo */
+    .handwriting {
+      font-family: 'Kalam', cursive;
+      color: #1e293b;
+      font-size: 0.88rem;
+      letter-spacing: 0.01em;
+    }
+
+    /* Contenedor de hoja tamaño Carta (Letter: 215.9mm x 279.4mm) */
+    .letter-sheet {
+      width: 215.9mm;
+      height: 279.4mm;
+      max-width: 100%;
+      background: #ffffff;
+      margin: 1.4rem auto 2.5rem auto;
+      padding: 9.5mm 13mm;
+      box-sizing: border-box;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Líneas de escritura pautadas para llenado a mano */
+    .writing-line {
+      border-bottom: 1px solid #9ca3af;
+      height: 5.7mm;
+      display: flex;
+      align-items: flex-end;
+      padding-bottom: 1px;
+      padding-left: 4px;
+      box-sizing: border-box;
+    }
+
+    .writing-line-compact {
+      border-bottom: 1px solid #9ca3af;
+      height: 5.3mm;
+      display: flex;
+      align-items: flex-end;
+      padding-bottom: 1px;
+      padding-left: 4px;
+      box-sizing: border-box;
+    }
+
+    /* Líneas de datos en encabezado */
+    .meta-line {
+      border-bottom: 1px solid #4b5563;
+      flex-grow: 1;
+      height: 4.8mm;
+      display: flex;
+      align-items: flex-end;
+      padding-left: 5px;
+      padding-bottom: 1px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    /* Casilla de verificación imprimible */
+    .print-checkbox {
+      display: inline-block;
+      width: 3.3mm;
+      height: 3.3mm;
+      border: 1.4px solid #111827;
+      border-radius: 1.5px;
+      flex-shrink: 0;
+      position: relative;
+      background-color: #ffffff;
+    }
+
+    .print-checkbox.checked::after {
+      content: "✓";
+      position: absolute;
+      top: -3.5px;
+      left: 0.5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    /* Reglas estrictas de impresión en 1 sola hoja tamaño Carta */
+    @page {
+      size: letter portrait;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 215.9mm;
+        height: 279.4mm;
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .letter-sheet {
+        width: 215.9mm !important;
+        height: 279.4mm !important;
+        margin: 0 !important;
+        padding: 9mm 12.5mm !important;
+        box-shadow: none !important;
+        border: none !important;
+        page-break-after: avoid !important;
+        page-break-inside: avoid !important;
+      }
+    }
+
+    @media screen and (max-width: 840px) {
+      .letter-sheet {
+        height: auto;
+        min-height: 279.4mm;
+        margin: 1rem auto;
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gray-200">
+
+  <!-- Barra de herramientas superior interactiva (oculta al imprimir) -->
+  <header class="no-print sticky top-0 z-50 bg-neutral-900 text-white border-b border-neutral-800 shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-col gap-2">
+      <!-- Fila superior: Identidad y botones de acción -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded bg-white text-neutral-900 flex items-center justify-center font-extrabold text-xs tracking-tighter">
+            CF·1P
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight leading-tight">Ficha de Reporte de Lectura · Ciencia Ficción</h1>
+            <p class="text-[11px] text-neutral-400">Nivel Bachillerato • Formato Carta (1 página) • Alto contraste B/N</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Botón alternar Plantilla en blanco / Ejemplo lleno -->
+          <button
+            id="toggleModeBtn"
+            type="button"
+            onclick="togglePreviewMode()"
+            class="px-3 py-1.5 rounded-md text-xs font-semibold bg-neutral-800 hover:bg-neutral-700 text-neutral-100 border border-neutral-600 transition flex items-center gap-1.5 cursor-pointer"
+            title="Alternar entre plantilla en blanco y ejemplo contestado con Ray Bradbury">
+            <svg class="w-4 h-4 text-neutral-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span id="toggleModeLabel">Ejemplo lleno (R. Bradbury)</span>
+          </button>
+
+          <!-- Botón Imprimir / Guardar PDF -->
+          <button
+            type="button"
+            onclick="window.print()"
+            class="px-3.5 py-1.5 rounded-md text-xs font-bold bg-white hover:bg-neutral-200 text-neutral-950 shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Imprimir / Guardar PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Fila inferior: Opciones de prellenado institucional y valor en puntos -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-neutral-800 text-xs">
+        <input
+          type="text"
+          id="inputMateria"
+          oninput="syncHeaderMetadata()"
+          placeholder="Materia (ej. Literatura II)"
+          class="bg-neutral-800 border border-neutral-700 rounded px-2.5 py-1 text-white placeholder-neutral-400 focus:outline-none focus:border-white">
+        <input
+          type="text"
+          id="inputGrupo"
+          oninput="syncHeaderMetadata()"
+          placeholder="Grupo prellenado (opcional)"
+          class="bg-neutral-800 border border-neutral-700 rounded px-2.5 py-1 text-white placeholder-neutral-400 focus:outline-none focus:border-white">
+        <input
+          type="text"
+          id="inputCuento"
+          oninput="syncHeaderMetadata()"
+          placeholder="Cuento asignado (opcional)"
+          class="bg-neutral-800 border border-neutral-700 rounded px-2.5 py-1 text-white placeholder-neutral-400 focus:outline-none focus:border-white">
+        <div class="flex items-center gap-1.5 bg-neutral-800 border border-neutral-700 rounded px-2.5 py-1">
+          <label for="selectScale" class="text-[11px] font-semibold text-neutral-300 whitespace-nowrap">Valor:</label>
+          <select
+            id="selectScale"
+            onchange="updatePointScale()"
+            class="bg-neutral-900 text-white text-xs font-bold rounded px-1.5 py-0.5 border border-neutral-600 w-full focus:outline-none cursor-pointer">
+            <option value="1.0" selected>1.0 pt extra</option>
+            <option value="0.5">0.5 pts extra</option>
+            <option value="2.0">2.0 pts extra</option>
+            <option value="10">10 puntos</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hoja tamaño Carta (Área imprimible) -->
+  <main class="letter-sheet" id="printableSheet">
+
+    <!-- ENCABEZADO INSTITUCIONAL -->
+    <section class="border-b-2 border-black pb-2">
+      <div class="flex items-start justify-between gap-3 mb-2">
+        <div>
+          <p id="header-subtitle" class="text-[9px] font-bold uppercase tracking-widest text-neutral-600 mb-0.5">
+            Nivel Medio Superior • Análisis Literario y Comprensión Lectora (Trabajo a Mano)
+          </p>
+          <h2 class="text-[16px] font-extrabold tracking-tight text-black uppercase leading-none">
+            Ficha de Reporte de Lectura · Ciencia Ficción
+          </h2>
+        </div>
+
+        <!-- Recuadro de Puntos en esquina superior derecha -->
+        <div class="border-2 border-black px-2.5 py-1 rounded-sm bg-neutral-50 flex items-center gap-1.5 shrink-0">
+          <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-black">PUNTOS:</span>
+          <span id="field-puntos" class="inline-block w-8 border-b-2 border-black text-center font-extrabold text-sm leading-none h-4"></span>
+          <span class="text-xs font-extrabold text-black">/ <span id="max-points-label">1.0</span></span>
+        </div>
+      </div>
+
+      <!-- Datos del alumno y ficha bibliográfica del cuento -->
+      <div class="space-y-1.5 text-[10.5px]">
+        <div class="flex flex-wrap sm:flex-nowrap items-end gap-2.5">
+          <div class="flex items-end flex-grow basis-3/5">
+            <span class="font-bold text-black whitespace-nowrap">Alumno(a):</span>
+            <div id="field-nombre" class="meta-line"></div>
+          </div>
+          <div class="flex items-end w-28 shrink-0">
+            <span class="font-bold text-black whitespace-nowrap">Grupo:</span>
+            <div id="field-grupo" class="meta-line"></div>
+          </div>
+          <div class="flex items-end w-32 shrink-0">
+            <span class="font-bold text-black whitespace-nowrap">Fecha:</span>
+            <div id="field-fecha" class="meta-line"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap sm:flex-nowrap items-end gap-2.5">
+          <div class="flex items-end flex-grow basis-1/2">
+            <span class="font-bold text-black whitespace-nowrap">Título del cuento:</span>
+            <div id="field-titulo" class="meta-line"></div>
+          </div>
+          <div class="flex items-end flex-grow basis-1/3">
+            <span class="font-bold text-black whitespace-nowrap">Autor(a):</span>
+            <div id="field-autor" class="meta-line"></div>
+          </div>
+          <div class="flex items-end w-28 shrink-0">
+            <span class="font-bold text-black whitespace-nowrap">Año pub.:</span>
+            <div id="field-anio" class="meta-line"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 1: CONSTRUCCIÓN DEL MUNDO Y "NOVUM" TECNOLÓGICO -->
+    <section class="pt-1">
+      <div class="flex items-baseline justify-between mb-1">
+        <h3 class="text-[11px] font-extrabold uppercase tracking-wide text-black">
+          1. Construcción del Mundo y «Novum» Tecnológico
+        </h3>
+        <span class="text-[9px] text-neutral-600 italic">
+          Escenario y elemento científico que hacen posible la historia
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 border border-neutral-400 rounded-sm p-2 bg-neutral-50/40">
+        <!-- Columna A: Tiempo y espacio -->
+        <div>
+          <p class="text-[9.5px] font-bold text-black mb-0.5">
+            A) Tiempo y espacio (¿Dónde y cuándo ocurre? ¿Cómo es esa sociedad?):
+          </p>
+          <div id="field-world-space1" class="writing-line-compact"></div>
+          <div id="field-world-space2" class="writing-line-compact"></div>
+          <div id="field-world-space3" class="writing-line-compact"></div>
+        </div>
+
+        <!-- Columna B: Elemento científico / tecnológico -->
+        <div class="sm:border-l sm:border-neutral-300 sm:pl-3">
+          <p class="text-[9.5px] font-bold text-black mb-0.5">
+            B) Elemento científico o tecnológico clave («Novum»):
+          </p>
+          <div id="field-world-novum1" class="writing-line-compact"></div>
+          <div id="field-world-novum2" class="writing-line-compact"></div>
+          <div id="field-world-novum3" class="writing-line-compact"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: PERSONAJES Y CONFLICTO PRINCIPAL -->
+    <section class="pt-1">
+      <div class="flex items-baseline justify-between mb-0.5">
+        <h3 class="text-[11px] font-extrabold uppercase tracking-wide text-black">
+          2. Personajes y Conflicto Principal
+        </h3>
+        <span class="text-[9px] text-neutral-600 italic">
+          Identifica quién protagoniza la obra y qué problema enfrenta
+        </span>
+      </div>
+
+      <div class="space-y-0.5">
+        <div class="flex items-end gap-1.5">
+          <span class="text-[10px] font-bold text-black whitespace-nowrap">Protagonista(s) y naturaleza (humano, IA, androide, etc.):</span>
+          <div id="field-chars" class="writing-line-compact flex-grow"></div>
+        </div>
+        <div class="flex items-end gap-1.5">
+          <span class="text-[10px] font-bold text-black whitespace-nowrap">Conflicto o problema detonado por el entorno/tecnología:</span>
+          <div id="field-conflict1" class="writing-line-compact flex-grow"></div>
+        </div>
+        <div id="field-conflict2" class="writing-line-compact"></div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: SÍNTESIS DE LA TRAMA CON TUS PROPIAS PALABRAS -->
+    <section class="pt-1">
+      <div class="flex items-baseline justify-between mb-0.5">
+        <h3 class="text-[11px] font-extrabold uppercase tracking-wide text-black">
+          3. Síntesis de la Trama con tus Propias Palabras
+        </h3>
+        <span class="text-[9px] text-neutral-600 italic">
+          Narra inicio, desarrollo/giro y desenlace mediante parafraseo (sin copiar textual)
+        </span>
+      </div>
+
+      <div>
+        <div id="field-plot1" class="writing-line"></div>
+        <div id="field-plot2" class="writing-line"></div>
+        <div id="field-plot3" class="writing-line"></div>
+        <div id="field-plot4" class="writing-line"></div>
+        <div id="field-plot5" class="writing-line"></div>
+        <div id="field-plot6" class="writing-line"></div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: DILEMA ÉTICO O CRÍTICA SOCIAL -->
+    <section class="pt-1">
+      <div class="flex items-baseline justify-between mb-0.5">
+        <h3 class="text-[11px] font-extrabold uppercase tracking-wide text-black">
+          4. Dilema Ético o Crítica Social
+        </h3>
+        <span class="text-[9px] text-neutral-600 italic">
+          ¿Qué advertencia o reflexión sobre la humanidad o la ciencia plantea el autor?
+        </span>
+      </div>
+
+      <div>
+        <div id="field-ethics1" class="writing-line"></div>
+        <div id="field-ethics2" class="writing-line"></div>
+        <div id="field-ethics3" class="writing-line"></div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5: VALORACIÓN CRÍTICA Y CONEXIÓN CON LA ACTUALIDAD -->
+    <section class="pt-1">
+      <div class="flex items-baseline justify-between mb-0.5">
+        <h3 class="text-[11px] font-extrabold uppercase tracking-wide text-black">
+          5. Valoración Crítica y Conexión con la Actualidad
+        </h3>
+        <span class="text-[9px] text-neutral-600 italic">
+          Argumenta tu postura sobre el cuento y qué tan cerca estamos hoy de ese escenario
+        </span>
+      </div>
+
+      <div>
+        <div id="field-eval1" class="writing-line"></div>
+        <div id="field-eval2" class="writing-line"></div>
+        <div id="field-eval3" class="writing-line"></div>
+      </div>
+    </section>
+
+    <!-- PIE DE HOJA: BOLETA DE EVALUACIÓN RÁPIDA DEL DOCENTE -->
+    <footer class="pt-1.5">
+      <div class="border-[1.5px] border-black rounded-sm bg-neutral-100/80 px-3 py-1.5">
+        <div class="flex items-center justify-between border-b border-neutral-400 pb-0.5 mb-1">
+          <span class="text-[9.5px] font-extrabold uppercase tracking-wider text-black">
+            Evaluación Rápida del Docente • Lista de Cotejo
+          </span>
+          <span class="text-[8.5px] font-semibold text-neutral-600 uppercase">
+            Uso exclusivo del profesor
+          </span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          <!-- 4 Criterios de cotejo (0.2 + 0.3 + 0.3 + 0.2 = 1.0) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[10px] flex-grow">
+            <label class="flex items-center gap-1.5 text-black font-medium">
+              <span id="chk-1" class="print-checkbox"></span>
+              <span>Autoría a mano y datos completos <strong id="pts-c1" class="font-extrabold">(0.2)</strong></span>
+            </label>
+
+            <label class="flex items-center gap-1.5 text-black font-medium">
+              <span id="chk-2" class="print-checkbox"></span>
+              <span>Análisis de mundo y conflicto <strong id="pts-c2" class="font-extrabold">(0.3)</strong></span>
+            </label>
+
+            <label class="flex items-center gap-1.5 text-black font-medium">
+              <span id="chk-3" class="print-checkbox"></span>
+              <span>Síntesis propia sin copia textual <strong id="pts-c3" class="font-extrabold">(0.3)</strong></span>
+            </label>
+
+            <label class="flex items-center gap-1.5 text-black font-medium">
+              <span id="chk-4" class="print-checkbox"></span>
+              <span>Dilema ético y opinión fundamentada <strong id="pts-c4" class="font-extrabold">(0.2)</strong></span>
+            </label>
+          </div>
+
+          <!-- Recuadro de Firma / Sello Docente -->
+          <div class="sm:w-36 shrink-0 border-t sm:border-t-0 sm:border-l border-neutral-400 pt-1 sm:pt-0 sm:pl-3 flex flex-col justify-end">
+            <div id="field-sello" class="h-6 flex items-center justify-center text-[10px] font-bold text-neutral-800"></div>
+            <div class="border-t border-black text-center pt-0.5">
+              <span class="text-[8.5px] font-bold uppercase tracking-wider text-black">Firma / Sello Docente</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    // Estado global de la ficha
+    let isExampleMode = false;
+    let currentScale = '1.0';
+
+    // Escalas de puntaje disponibles (manteniendo proporción 20% / 30% / 30% / 20%)
+    const scaleConfigs = {
+      '1.0': { total: '1.0', c1: '0.2', c2: '0.3', c3: '0.3', c4: '0.2' },
+      '0.5': { total: '0.5', c1: '0.1', c2: '0.15', c3: '0.15', c4: '0.1' },
+      '2.0': { total: '2.0', c1: '0.4', c2: '0.6', c3: '0.6', c4: '0.4' },
+      '10':  { total: '10',  c1: '2.0', c2: '3.0', c3: '3.0', c4: '2.0' }
+    };
+
+    // Ejemplo completo basado en el cuento clásico de ciencia ficción "El peatón" (Ray Bradbury, 1951)
+    const sampleData = {
+      'field-nombre': 'Mateo Hernández Villalobos',
+      'field-grupo': '3° "C"',
+      'field-fecha': '16 / 12 / 2026',
+      'field-titulo': 'El peatón (The Pedestrian)',
+      'field-autor': 'Ray Bradbury',
+      'field-anio': '1951',
+      'field-world-space1': 'Noviembre del año 2053, en una ciudad silenciosa y',
+      'field-world-space2': 'desierta de noche; todos permanecen encerrados',
+      'field-world-space3': 'en sus casas hipnotizados por pantallas.',
+      'field-world-novum1': 'Patrulla policial totalmente automatizada (sin',
+      'field-world-novum2': 'conductor humano, controlada por voz metálica)',
+      'field-world-novum3': 'y pantallas de teletransmisión masiva en hogares.',
+      'field-chars': 'Leonard Mead (escritor humano solitario) vs. el coche patrulla robótico.',
+      'field-conflict1': 'Caminar sin rumbo por placer se considera una conducta anormal y regresiva;',
+      'field-conflict2': 'al no tener televisor ni profesión "útil", la máquina lo detiene como sospechoso.',
+      'field-plot1': 'En una noche fría de 2053, Leonard Mead sale a caminar solo por las aceras agrietadas de la ciudad,',
+      'field-plot2': 'como lo ha hecho durante diez años sin cruzarse jamás con otro ser humano. Mientras observa las',
+      'field-plot3': 'casas iluminadas únicamente por el resplandor gris de las pantallas, la única patrulla robótica de la',
+      'field-plot4': 'ciudad lo intercepta. Al interrogarlo, la máquina no comprende que salga simplemente a respirar aire y',
+      'field-plot5': 'ver, ni que sea escritor en un mundo donde nadie lee. Finalmente, lo arresta y lo traslada al Centro',
+      'field-plot6': 'Psiquiátrico de Investigación de Tendencias Regresivas, pasando frente a su propia casa iluminada.',
+      'field-ethics1': 'Bradbury advierte sobre la deshumanización provocada por el consumo pasivo de tecnología y pantallas,',
+      'field-ethics2': 'mostrando cómo el aislamiento voluntario facilita el control autoritario y convierte el pensamiento',
+      'field-ethics3': 'crítico, la lectura y el contacto con la naturaleza en conductas "patológicas".',
+      'field-eval1': 'Me pareció un cuento inquietante y muy bien logrado porque, sin necesidad de guerras ni monstruos, muestra',
+      'field-eval2': 'una distopía silenciosa. Hoy estamos muy cerca de este escenario con la adicción a redes sociales, el',
+      'field-eval3': 'sedentarismo digital y los algoritmos de vigilancia urbana que detectan comportamientos "fuera de norma".',
+      'field-sello': 'REVISADO ✓'
+    };
+
+    const writingFieldIds = Object.keys(sampleData);
+    const checkboxIds = ['chk-1', 'chk-2', 'chk-3', 'chk-4'];
+
+    /**
+     * Sincroniza los campos opcionales de prellenado de la barra superior.
+     */
+    function syncHeaderMetadata() {
+      const materiaVal = document.getElementById('inputMateria').value.trim();
+      const grupoVal = document.getElementById('inputGrupo').value.trim();
+      const cuentoVal = document.getElementById('inputCuento').value.trim();
+
+      const subtitleEl = document.getElementById('header-subtitle');
+      subtitleEl.textContent = materiaVal
+        ? `${materiaVal.toUpperCase()} • Reporte de Lectura de Ciencia Ficción (Trabajo a Mano)`
+        : 'Nivel Medio Superior • Análisis Literario y Comprensión Lectora (Trabajo a Mano)';
+
+      if (!isExampleMode) {
+        document.getElementById('field-grupo').textContent = grupoVal;
+        document.getElementById('field-titulo').textContent = cuentoVal;
+      }
+    }
+
+    /**
+     * Actualiza la escala de puntos en el encabezado y en la boleta de cotejo.
+     */
+    function updatePointScale() {
+      currentScale = document.getElementById('selectScale').value || '1.0';
+      const cfg = scaleConfigs[currentScale];
+
+      document.getElementById('max-points-label').textContent = cfg.total;
+      document.getElementById('pts-c1').textContent = `(${cfg.c1})`;
+      document.getElementById('pts-c2').textContent = `(${cfg.c2})`;
+      document.getElementById('pts-c3').textContent = `(${cfg.c3})`;
+      document.getElementById('pts-c4').textContent = `(${cfg.c4})`;
+
+      if (isExampleMode) {
+        document.getElementById('field-puntos').textContent = cfg.total;
+      }
+    }
+
+    /**
+     * Alterna entre la plantilla en blanco para imprimir y el ejemplo lleno de Ray Bradbury.
+     */
+    function togglePreviewMode() {
+      isExampleMode = !isExampleMode;
+      const btn = document.getElementById('toggleModeBtn');
+      const label = document.getElementById('toggleModeLabel');
+      const cfg = scaleConfigs[currentScale];
+
+      if (isExampleMode) {
+        writingFieldIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = sampleData[id];
+          if (id !== 'field-sello') {
+            el.classList.add('handwriting');
+          }
+        });
+
+        document.getElementById('field-puntos').textContent = cfg.total;
+
+        checkboxIds.forEach((id) => {
+          const chk = document.getElementById(id);
+          if (chk) chk.classList.add('checked');
+        });
+
+        label.textContent = 'Volver a plantilla en blanco';
+        btn.classList.remove('bg-neutral-800', 'text-neutral-100');
+        btn.classList.add('bg-amber-400', 'text-neutral-950', 'border-amber-300');
+      } else {
+        writingFieldIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = '';
+          el.classList.remove('handwriting');
+        });
+
+        document.getElementById('field-puntos').textContent = '';
+
+        checkboxIds.forEach((id) => {
+          const chk = document.getElementById(id);
+          if (chk) chk.classList.remove('checked');
+        });
+
+        // Restaurar prellenado si el docente escribió algo en la barra superior
+        syncHeaderMetadata();
+
+        label.textContent = 'Ejemplo lleno (R. Bradbury)';
+        btn.classList.add('bg-neutral-800', 'text-neutral-100');
+        btn.classList.remove('bg-amber-400', 'text-neutral-950', 'border-amber-300');
+      }
+    }
+  </script>
+</body>
+</html>
