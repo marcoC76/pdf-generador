@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f3f4f6">
+  <title>Generadores de documentos</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #111827;
+      background: #f3f4f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1rem;
+    }
+
+    main {
+      width: min(100%, 760px);
+    }
+
+    .eyebrow {
+      margin: 0 0 0.6rem;
+      color: #4f46e5;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 3rem);
+      letter-spacing: -0.04em;
+    }
+
+    .intro {
+      margin: 0.75rem 0 2rem;
+      color: #4b5563;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+
+    .links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      display: flex;
+      min-height: 170px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.5rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 1rem;
+      background: #fff;
+      box-shadow: 0 8px 24px rgb(17 24 39 / 6%);
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    .card:hover,
+    .card:focus-visible {
+      transform: translateY(-3px);
+      border-color: #818cf8;
+      box-shadow: 0 12px 28px rgb(17 24 39 / 10%);
+    }
+
+    .card:focus-visible {
+      outline: 3px solid #a5b4fc;
+      outline-offset: 3px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .description {
+      margin: 0.5rem 0 1.25rem;
+      color: #6b7280;
+      line-height: 1.5;
+    }
+
+    .open {
+      color: #4f46e5;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Generador de documentos</p>
+    <h1>¿Qué documento necesitas?</h1>
+    <p class="intro">Accede directamente al formato que quieres completar o imprimir.</p>
+    <nav class="links" aria-label="Documentos disponibles">
+      <a class="card" href="acta_de_conformidad.html">
+        <div>
+          <h2>Acta de conformidad</h2>
+          <p class="description">Genera el acta de conformidad de calificación parcial.</p>
+        </div>
+        <span class="open">Abrir acta <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="card" href="ficha_de_reporte.html">
+        <div>
+          <h2>Ficha de reporte</h2>
+          <p class="description">Completa la ficha de reporte de lectura.</p>
+        </div>
+        <span class="open">Abrir ficha <span aria-hidden="true">→</span></span>
+      </a>
+    </nav>
+  </main>
+</body>
+</html>
